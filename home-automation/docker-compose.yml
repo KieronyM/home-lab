@@ -37,3 +37,16 @@ services:
       TZ: Europe/London
     volumes:
       - /home/kieran/ha-z2m/homeassistant/config:/config
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ha.rule=Host(`ha.kieranmellor.com`)"
+      - "traefik.http.routers.ha.entrypoints=web"
+      - "traefik.http.routers.ha.service=ha"
+      - "traefik.http.routers.ha.middlewares=redirect-to-https@file"
+      - "traefik.http.routers.ha-secure.rule=Host(`ha.kieranmellor.com`)"
+      - "traefik.http.routers.ha-secure.entrypoints=websecure"
+      - "traefik.http.routers.ha-secure.service=ha"
+      - "traefik.http.routers.ha-secure.tls=true"
+      - "traefik.http.routers.ha-secure.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ha.loadbalancer.server.url=http://192.168.1.83:8123"
+      - "traefik.http.services.ha.loadbalancer.passhostheader=true"
