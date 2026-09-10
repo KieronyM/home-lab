@@ -1,0 +1,39 @@
+services:
+  mqtt:
+    image: eclipse-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - /home/kieran/ha-z2m/mosquitto/config:/mosquitto/config:rw
+      - /home/kieran/ha-z2m/mosquitto/data:/mosquitto/data:rw
+      - /home/kieran/ha-z2m/mosquitto/log:/mosquitto/log:rw
+
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:latest
+    restart: unless-stopped
+    depends_on:
+      - mqtt
+    ports:
+      - "8080:8080"
+    devices:
+      - /dev/serial/by-id/usb-Silicon_Labs_Sonoff_Zigbee_3.0_USB_Dongle_Plus_0001-if00-port0:/dev/ttyACM0
+    volumes:
+      - /home/kieran/ha-z2m/zigbee2mqtt/data:/app/data
+      - /run/udev:/run/udev:ro
+    environment:
+      TZ: Europe/London
+
+  homeassistant:
+    image: lscr.io/linuxserver/homeassistant:latest
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - mqtt
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Europe/London
+    volumes:
+      - /home/kieran/ha-z2m/homeassistant/config:/config
