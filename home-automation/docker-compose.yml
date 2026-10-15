@@ -50,3 +50,28 @@ services:
       - "traefik.http.routers.ha-secure.tls.certresolver=letsencrypt"
       - "traefik.http.services.ha.loadbalancer.server.url=http://192.168.1.83:8123"
       - "traefik.http.services.ha.loadbalancer.passhostheader=true"
+
+  scrypted:
+    image: ghcr.io/koush/scrypted:latest
+    pull_policy: always
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: Europe/London
+    volumes:
+      - /home/kieran/ha-z2m/scrypted/volume:/server/volume
+    devices:
+      - /dev/dri:/dev/dri
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.scrypted.rule=Host(`scrypted.kieranmellor.com`)"
+      - "traefik.http.routers.scrypted.entrypoints=web"
+      - "traefik.http.routers.scrypted.service=scrypted"
+      - "traefik.http.routers.scrypted.middlewares=redirect-to-https@file"
+      - "traefik.http.routers.scrypted-secure.rule=Host(`scrypted.kieranmellor.com`)"
+      - "traefik.http.routers.scrypted-secure.entrypoints=websecure"
+      - "traefik.http.routers.scrypted-secure.service=scrypted"
+      - "traefik.http.routers.scrypted-secure.tls=true"
+      - "traefik.http.routers.scrypted-secure.tls.certresolver=letsencrypt"
+      - "traefik.http.services.scrypted.loadbalancer.server.url=http://192.168.1.83:11080"
+      - "traefik.http.services.scrypted.loadbalancer.passhostheader=true"
