@@ -51,6 +51,18 @@ services:
       - "traefik.http.services.ha.loadbalancer.server.url=http://192.168.1.83:8123"
       - "traefik.http.services.ha.loadbalancer.passhostheader=true"
 
+  matter-server:
+    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      TZ: Europe/London
+    volumes:
+      - /home/kieran/ha-z2m/matter-server/data:/data
+      - /run/dbus:/run/dbus:ro
+
   scrypted:
     image: ghcr.io/koush/scrypted:v0.147.0-noble-intel
     restart: unless-stopped
