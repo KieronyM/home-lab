@@ -61,7 +61,7 @@ services:
       - /home/kieran/ha-z2m/matter-server/data:/data
 
   scrypted:
-    image: ghcr.io/koush/scrypted:v0.151.1-noble-intel
+    image: ghcr.io/koush/scrypted:v0.150.0-noble-intel
     restart: unless-stopped
     network_mode: host
     environment:
